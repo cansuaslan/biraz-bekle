@@ -1,0 +1,203 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#eef0e5"><title>Biraz Bekle</title>
+<style>
+:root{color-scheme:light;--ink:#203c30;--paper:#f6f6ed;--white:#fffef8;--line:#d8dfd0;--muted:#526557;--green:#244f3c;--lime:#dbe9a5}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,sans-serif}h1,h2,h3,p{margin:0}h1,h2{font-family:Georgia,serif;font-weight:normal;line-height:1.08}h1{font-size:clamp(2.55rem,6vw,5rem);letter-spacing:-.05em}h2{font-size:2rem}h3{font-size:1.125rem}button,input,textarea,select{font:inherit}button{cursor:pointer;border:1px solid var(--line);background:var(--white);color:var(--ink);border-radius:12px;padding:10px 15px;font-weight:650;min-height:44px}button:hover{filter:brightness(.96)}button:focus-visible,a:focus-visible{outline:3px solid #8a6a29;outline-offset:3px}.primary{background:var(--green);color:white;border-color:var(--green)}.accent{background:var(--lime);border-color:var(--lime)}.shell{max-width:1120px;margin:auto;padding:0 24px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:18px}.brand{font: bold 1.45rem Georgia;display:flex;align-items:center;gap:9px}.mark{background:var(--green);color:var(--lime);border-radius:50%;padding:5px 9px}nav,.actions,.filters{display:flex;flex-wrap:wrap;gap:8px}nav button{background:transparent;border-color:transparent}nav button[aria-current],.filters button[aria-pressed=true]{background:#e3eadd;border-color:#d7e0d1}.hero{background:var(--green);color:#fcf9e8;border-radius:24px;padding:clamp(24px,5vw,60px);display:grid;grid-template-columns:1.55fr 1fr;align-items:center;overflow:hidden;min-height:310px}.hero p{margin:16px 0 24px;color:#e1ead9;max-width:35ch}.art{position:relative;display:grid;place-items:center;min-height:225px}.orbit{width:210px;aspect-ratio:1;border-radius:50%;border:1px solid #9db498;display:grid;place-items:center;box-shadow:0 0 0 18px #ffffff0a,0 0 0 38px #ffffff08}.orbit span{font:8rem/.9 Georgia;color:var(--lime);transform:rotate(-14deg)}.section{margin:30px 0}.section h2{margin-bottom:12px}.heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.heading h2{margin:0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}.card{background:var(--white);border:1px solid var(--line);border-radius:18px;padding:19px;min-width:0;overflow-wrap:anywhere}.card p{margin:8px 0;color:var(--muted);white-space:pre-wrap}.card img{max-width:100%;max-height:240px;display:block;border-radius:10px;margin-top:12px}.badge{display:inline-block;background:#e5ebdf;border-radius:20px;padding:3px 10px;font-size:.85rem}.badge.broken{background:#f3e5d9}.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;list-style:none;padding:0;margin:16px 0}.days li{text-align:center;font-size:.78rem;color:var(--muted)}.days b{display:grid;place-items:center;background:#f1f2e9;border-radius:8px;height:34px;font-size:1rem}.days .yes b{background:#dce9ad}.days .no b{background:#f3dfd0}.days .today b{outline:1px solid var(--green);outline-offset:-1px}.muted{color:var(--muted)}footer{padding:22px 0 36px;color:var(--muted);font-size:.875rem}dialog{width:min(540px,calc(100% - 24px));max-height:90dvh;border:1px solid var(--line);border-radius:20px;background:var(--white);color:var(--ink);padding:22px}dialog::backdrop{background:#172e25a0}form{display:grid;gap:12px}label{display:grid;gap:4px;font-weight:650}input,select,textarea{border:1px solid #aab8a9;border-radius:9px;background:white;padding:9px;color:var(--ink);width:100%}textarea{min-height:78px;resize:vertical}small{color:var(--muted)}.prose{max-width:760px}.prose article{margin:14px 0}.prose p{margin-top:9px}.error{color:#973813}.intro{margin-bottom:20px}@media(max-width:690px){.shell{padding-inline:14px}.top{flex-wrap:wrap;justify-content:center}.hero{grid-template-columns:1fr auto;min-height:225px;gap:10px}.art{min-height:unset}.orbit{width:65px;box-shadow:0 0 0 8px #ffffff12,0 0 0 16px #ffffff0a}.orbit span{font-size:2.7rem}.grid{grid-template-columns:1fr}.heading{align-items:flex-start}}@media(max-width:345px){.hero{display:block}.art{display:none}}
+</style></head><body><div class="shell"><header class="top"><div class="brand"><span class="mark" aria-hidden="true">◷</span> Biraz Bekle</div><nav aria-label="Ana menü"><button data-page="series">Seriler</button><button data-page="journal">Günlük</button><button data-page="learn">Diderot etkisi</button></nav></header><main id="main"></main><footer>Kayıtların bu tarayıcıda saklanır.</footer></div><dialog id="modal"></dialog>
+<script>
+const main = document.querySelector('#main');
+const modal = document.querySelector('#modal');
+const key = 'biraz-bekle-v1';
+const goal = 7;
+const categories = ['Günlük Notlarım','Etkilendiğim Reklamlar','Bu Ay Almak İstediklerim','Satın Alma Geçmişim','İsteklerim'];
+const statuses = {active:'Devam ediyor', complete:'Tamamlandı', broken:'Bozuldu'};
+const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+function day(offset=0, start=new Date()){
+  const date = new Date(start);
+  date.setDate(date.getDate()+offset);
+  return [date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-');
+}
+const dateAt = (start, index) => day(index,new Date(start+'T12:00:00'));
+const format = (date, options={day:'numeric',month:'short'}) => new Intl.DateTimeFormat('tr-TR',options).format(new Date(date+'T12:00:00'));
+function makeSeries(name,start,days,demo=false,trigger=''){
+  return {id:crypto.randomUUID(),name,start,days,demo,trigger,status:'active',ended:null,review:null};
+}
+function initialState(){
+  return {series:[
+    makeSeries('Keten pantolon',day(-2),[day(-2),day(-1)],true,'Bir kombin videosunda gördüm.'),
+    makeSeries('Masa lambası',day(-3),[day(-3),day(-2)],true)
+  ],entries:[]};
+}
+let state;
+try{state=JSON.parse(localStorage.getItem(key)) || initialState()}catch{state=initialState()}
+let page='series', filter='all', category=0;
+function save(next){
+  try{localStorage.setItem(key,JSON.stringify(next));state=next;return true}
+  catch{
+    const error=modal.open && modal.querySelector('.error');
+    if(error) error.textContent='Kayıt saklanamadı. Tarayıcı alanını kontrol et veya daha küçük bir görsel seç.';
+    else alert('Kayıt saklanamadı. Tarayıcının depolama ayarlarını kontrol et.');
+    return false;
+  }
+}
+function expire(){
+  const today=day();
+  const series=state.series.map(item=>{
+    if(item.status!=='active')return item;
+    const expected=dateAt(item.start,item.days.length);
+    return expected<today ? {...item,status:'broken',ended:expected} : item;
+  });
+  if(series.some((item,index)=>item!==state.series[index])) save({...state,series});
+}
+function render(){
+  document.querySelectorAll('[data-page]').forEach(button=>{
+    if(button.dataset.page===page)button.setAttribute('aria-current','page');
+    else button.removeAttribute('aria-current');
+  });
+  if(page==='series')renderSeries();
+  else if(page==='journal')renderJournal();
+  else renderLearn();
+}
+function renderSeries(){
+  const today=day();
+  const visible=state.series.filter(item=>filter==='all'||item.status===filter);
+  main.innerHTML=`<section class="hero"><div><h1>Biraz bekle.</h1><p>Bu ürüne gerçekten ihtiyacım mı var, yoksa yalnızca şu an onu mu istiyorum?</p><button class="accent" data-action="new">+ İstek ekle</button></div><div class="art" aria-hidden="true"><div class="orbit"><span>◷</span></div></div></section>
+  <section class="section"><div class="heading"><h2>İstek serilerim</h2><span class="muted">${format(today,{day:'numeric',month:'long'})}</span></div>
+  <div class="filters" aria-label="Seri durumu">${Object.entries({all:'Tümü',active:'Devam eden',complete:'Tamamlanan',broken:'Bozulan'}).map(([id,label])=>`<button data-filter="${id}" aria-pressed="${filter===id}">${label} · ${state.series.filter(item=>id==='all'||item.status===id).length}</button>`).join('')}</div>
+  <div class="grid">${visible.map(seriesCard).join('')||'<p class="muted">Bu görünümde henüz seri yok.</p>'}</div></section>`;
+}
+function seriesCard(item){
+  const today=day();
+  const due=item.status==='active' && dateAt(item.start,item.days.length)===today;
+  const calendar=Array.from({length:goal},(_,index)=>{
+    const date=dateAt(item.start,index);
+    const yes=item.days.includes(date);
+    const no=item.status==='broken'&&item.ended===date;
+    const label=yes?'İstek kaydedildi':no?'Seri sona erdi':due&&date===today?'Bugün, yanıt bekliyor':'Boş';
+    return `<li class="${yes?'yes':no?'no':due&&date===today?'today':''}" aria-label="${format(date)} · ${label}"><b aria-hidden="true">${yes?'✓':no?'×':'·'}</b><span aria-hidden="true">${format(date)}</span></li>`;
+  }).join('');
+  return `<article class="card"><div class="heading"><h3>${escapeHTML(item.name)}</h3><span class="badge ${item.status}">${statuses[item.status]}</span></div>
+  <p><strong>${item.days.length} / ${goal} gün</strong>${item.demo?' · Örnek seri':''}</p><ol class="days" aria-label="Seri takvimi">${calendar}</ol>
+  ${item.status==='active'?(due?`<div class="actions"><button class="primary" data-action="yes" data-id="${item.id}">Hâlâ istiyorum</button><button data-action="no" data-id="${item.id}">Artık istemiyorum</button></div>`:'<p>Bugünkü yanıtın kaydedildi.</p>'):`<button data-action="review" data-id="${item.id}">${item.review?'Kararımı görüntüle':'İsteğimi değerlendir'}</button>`}</article>`;
+}
+function renderJournal(){
+  const currentMonth=day().slice(0,7);
+  const entries=state.entries.filter(entry=>entry.category===category && (category!==2||entry.date.startsWith(currentMonth)));
+  main.innerHTML=`<section class="section"><div class="heading"><h2>Dijital günlüğüm</h2><button class="primary" data-action="entry">+ Kayıt ekle</button></div>
+  <div class="filters" aria-label="Günlük bölümleri">${categories.map((label,index)=>`<button data-category="${index}" aria-pressed="${category===index}">${label}</button>`).join('')}</div>
+  ${category===2?`<p class="muted">${format(day(),{month:'long',year:'numeric'})}</p>`:''}
+  <div class="grid">${entries.map(entry=>`<article class="card"><small>${format(entry.date,{day:'numeric',month:'long',year:'numeric'})}</small><h3>${escapeHTML(entry.title)}</h3><p>${escapeHTML(entry.note)}</p>${entry.image?`<img src="${escapeHTML(entry.image)}" alt="Reklam kaydına eklenen görsel">`:''}<button data-action="edit-entry" data-id="${entry.id}">Düzenle</button></article>`).join('')||'<p class="muted">Bu bölüme henüz kayıt eklemedin.</p>'}</div></section>`;
+}
+function renderLearn(){
+  main.innerHTML=`<section class="section prose"><h2>Diderot etkisi</h2><p class="intro">Bir alışveriş, başka alışverişleri nasıl tetikler?</p>
+  <article class="card"><h3>Bir eşya, çevresini değiştirebilir</h3><p>Yeni bir eşya, sahip olduklarınla uyumsuz göründüğünde onun etrafında yeni bir bütün kurmak isteyebilirsin. Buna Diderot etkisi denir. Tek bir alışveriş, birbiriyle uyumlu görünecek başka ürünlere yönelmene yol açabilir.</p></article>
+  <article class="card"><h3>Pantolondan kombine</h3><p>Yeni bir pantolon aldığını düşün. Dolabındaki ayakkabılar bir anda gözüne uymuyor. Ardından bir kemer veya çanta aramaya başlıyorsun. Kendine sor: Pantolonu almadan önce bu ayakkabıya ihtiyacım var mıydı?</p></article>
+  <article class="card"><h3>Lambadan çalışma köşesine</h3><p>Yeni bir masa lambasından sonra kalemliğin eski görünmeye başlayabilir. Daha sonra masa düzenleyicilerine bakarken bulabilirsin kendini. Sence hangisi çalışma koşullarını iyileştirir, hangisi sadece görünümü tamamlar?</p></article>
+  <article class="card"><h3>Alışveriş zincirine ara ver</h3><p>Ürünü evde zaten sahip olduğun üç eşyayla nasıl kullanacağını düşün. Beraberinde başka neler alma isteği doğabileceğini yaz. Reklam, indirim veya sosyal medya tetiklediyse günlüğüne ekle. İsteğin sürüyorsa birkaç gün sonra aynı sorulara dön.</p></article>
+  </section>`;
+}
+function showForm(title,fields,onSubmit,submitLabel='Kaydet'){
+  if(modal.open)modal.close();
+  modal.setAttribute('aria-labelledby','form-title');
+  modal.innerHTML=`<form><h2 id="form-title">${title}</h2>${fields}<p class="error" role="alert"></p><div class="actions"><button class="primary" type="submit">${submitLabel}</button><button type="button" data-close>Kapat</button></div></form>`;
+  modal.querySelector('[data-close]').onclick=()=>modal.close();
+  const form=modal.querySelector('form');
+  form.onsubmit=async event=>{
+    event.preventDefault();
+    const button=form.querySelector('[type=submit]');
+    const data=new FormData(form);
+    button.disabled=true;
+    try{
+      if(await onSubmit(data)){
+        modal.close();
+        render();
+      }
+    }catch(error){form.querySelector('.error').textContent=error.message}
+    finally{button.disabled=false}
+  };
+  modal.showModal();
+}
+const field=(title,name,value='',required=false)=>`<label>${title}<textarea name="${name}" maxlength="1500" ${required?'required':''}>${escapeHTML(value)}</textarea></label>`;
+function openReview(item){
+  const review=item.review||{};
+  const options=['Evet','Hayır','Emin değilim'];
+  const pick=(title,name)=>`<label>${title}<select name="${name}" required><option value="">Seç</option>${options.map(value=>`<option ${review[name]===value?'selected':''}>${value}</option>`).join('')}</select></label>`;
+  showForm(escapeHTML(item.name),`<p>${statuses[item.status]} · ${item.days.length} gün</p>
+  ${pick('Bu ürünü hâlâ istiyor muyum?','want')}
+  ${pick('Bu ürüne gerçekten ihtiyacım var mı?','need')}
+  ${field('Bu isteğim hangi olaydan veya etkenden kaynaklandı?','trigger',review.trigger??item.trigger,true)}
+  ${field('Kararım ve gerekçem','decision',review.decision,true)}`,data=>{
+    const values=Object.fromEntries([...data].map(([name,value])=>[name,value.trim()]));
+    if(!values.trigger||!values.decision)throw Error('İsteğin kaynağını ve kararını yaz.');
+    return save({...state,series:state.series.map(series=>series.id===item.id?{...series,review:values}:series)});
+  },'Kararımı kaydet');
+}
+function updateSeries(item,accepted){
+  const today=day();
+  if(item.status!=='active'||dateAt(item.start,item.days.length)!==today)return render();
+  const days=accepted?[...item.days,today]:item.days;
+  const status=!accepted?'broken':days.length===goal?'complete':'active';
+  const updated={...item,days,status,ended:status==='active'?null:today};
+  if(save({...state,series:state.series.map(series=>series.id===item.id?updated:series)})){
+    render();
+    if(status!=='active')openReview(updated);
+  }
+}
+function entryEditor(entry){
+  const selected=entry?.category??category;
+  showForm(entry?'Kaydı düzenle':categories[selected],`<label>${selected===2||selected>=3?'Ürün adı':'Başlık'}<input name="title" maxlength="90" required value="${escapeHTML(entry?.title)}"></label>
+  <label>Tarih<input name="date" type="date" required value="${entry?.date??day()}"></label>
+  ${field('Not','note',entry?.note,selected===0)}
+  ${selected===1?'<label>Görsel (isteğe bağlı)<input type="file" name="image" accept="image/jpeg,image/png,image/webp,image/gif"><small>En fazla 1 MB.</small></label>':''}`,async data=>{
+    const title=data.get('title').trim();
+    const note=data.get('note').trim();
+    if(!title||(selected===0&&!note))throw Error('Gerekli alanları doldur.');
+    let image=entry?.image||null;
+    const file=data.get('image');
+    if(file?.size){
+      if(file.size>1048576||!['image/jpeg','image/png','image/webp','image/gif'].includes(file.type))throw Error('1 MB veya daha küçük bir JPG, PNG, WebP ya da GIF seç.');
+      image=await new Promise((resolve,reject)=>{
+        const reader=new FileReader();
+        reader.onload=()=>resolve(reader.result);
+        reader.onerror=()=>reject(Error('Görsel okunamadı.'));
+        reader.readAsDataURL(file);
+      });
+    }
+    const updated={id:entry?.id??crypto.randomUUID(),category:selected,title,note,image,date:data.get('date')};
+    return save({...state,entries:entry?state.entries.map(record=>record.id===entry.id?updated:record):[updated,...state.entries]});
+  });
+}
+function checkPending(){
+  expire();
+  const pending=state.series.find(item=>item.status==='broken'&&!item.review&&!item.demo);
+  if(pending&&!modal.open)openReview(pending);
+}
+document.addEventListener('click',event=>{
+  const button=event.target.closest('button');
+  if(!button)return;
+  const {page:target,filter:next,category:group,action,id}=button.dataset;
+  if(target){page=target;expire();render()}
+  if(next){filter=next;render()}
+  if(group!==undefined){category=Number(group);render()}
+  if(action==='new')showForm('Yeni istek','<label>Ürün adı<input name="name" maxlength="80" required placeholder="Örn. keten pantolon"></label>'+field('İsteğimi ne tetikledi? (isteğe bağlı)','trigger'),data=>{
+    const name=data.get('name').trim();
+    if(!name)throw Error('Ürün adını yaz.');
+    const today=day();
+    const added=save({...state,series:[makeSeries(name,today,[today],false,data.get('trigger').trim()),...state.series]});
+    if(added)filter='all';
+    return added;
+  },'Seriyi başlat');
+  if(action==='entry'||action==='edit-entry')entryEditor(state.entries.find(entry=>entry.id===id));
+  if(action==='yes'||action==='no'||action==='review'){
+    expire();
+    const item=state.series.find(series=>series.id===id);
+    if(!item)return;
+    if(action==='review'||item.status==='broken')openReview(item);
+    else updateSeries(item,action==='yes');
+  }
+});
+let visibleDay=day();
+document.addEventListener('visibilitychange',()=>{
+  if(!document.hidden&&day()!==visibleDay){visibleDay=day();checkPending();render()}
+});
+checkPending();
+render();
+</script></body></html>
